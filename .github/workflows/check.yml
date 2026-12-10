@@ -1,0 +1,49 @@
+name: Trial checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      offline:
+        description: Download the local model and test actual speech recognition
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  web:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        node: [20, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: node scripts/smoke.mjs .
+  offline:
+    if: github.event_name == 'workflow_dispatch' && inputs.offline
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:MEETING_TODO_HOME = Join-Path $env:RUNNER_TEMP 'Meeting test'
+          $env:MEETING_LANGUAGE = 'en'
+          node offline/install.mjs
+          $sample = Join-Path $env:RUNNER_TEMP 'sample.wav'
+          Invoke-WebRequest 'https://raw.githubusercontent.com/ggml-org/whisper.cpp/v1.8.3/samples/jfk.wav' -OutFile $sample
+          $audio = Join-Path $env:RUNNER_TEMP 'meeting sample.m4a'
+          & "$env:MEETING_TODO_HOME/bin/ffmpeg.exe" -loglevel error -i $sample $audio
+          node "$env:MEETING_TODO_HOME/transcribe.mjs" $audio
+          $txt = Get-ChildItem "$env:MEETING_TODO_HOME/transcripts" -Recurse -Filter transcript.txt
+          if (!$txt -or (Get-Content $txt.FullName -Raw) -notmatch 'country') { throw 'Expected speech was not recognized' }

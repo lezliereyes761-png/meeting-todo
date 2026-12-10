@@ -1,0 +1,1 @@
+{"name":"meeting-todo","version":"1.0.1","type":"module","scripts":{"start":"node server.mjs","test":"node --test"},"engines":{"node":">=20"}}

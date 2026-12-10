@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会后 · 会议记录转待办</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><b>◈ 会后</b></header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>会议记录转待办</h1>
+        <p>粘贴记录或转写音频，核对负责人和截止日期后采纳。</p>
+      </div>
+      <button id="demo">试用示例 ↗</button>
+    </section>
+    <div id="storageWarning" class="warning" role="status"></div>
+    <div class="layout">
+      <aside>
+        <h2>会议记录</h2>
+        <select id="meetings" aria-label="选择会议"></select>
+        <button id="new">＋ 新会议</button>
+        <input id="title" placeholder="会议标题" aria-label="会议标题">
+        <label>会议日期（相对日期的基准）<input type="date" id="date"></label>
+        <textarea id="text" aria-label="原始会议记录" placeholder="粘贴会议记录…&#10;参会人：张三、李四&#10;张三负责明天提交设计稿。"></textarea>
+        <label>从 TXT 转写稿新建会议<input type="file" id="importText" accept=".txt,text/plain"></label>
+        <button id="parse" class="primary">提取待办项 →</button>
+        <details id="audioInput">
+          <summary>音频输入 · MP3、M4A 或录音</summary>
+          <input id="file" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/m4a,audio/x-m4a" aria-label="上传 MP3 或 M4A">
+          <button id="record">● 开始录音</button>
+          <audio id="audio" controls hidden></audio>
+          <button id="transcribe">转写音频</button>
+          <textarea id="transcript" placeholder="音频转写结果独立保存在这里" aria-label="音频转写结果"></textarea>
+          <button id="audioParse">从转写生成待办</button>
+          <p>点击转写后，音频会发往配置的转写服务。音频会在关闭页面时清除，转写文字会保存。</p>
+        </details>
+        <button id="remove">删除当前会议</button>
+        <button id="clear">清空全部数据</button>
+      </aside>
+      <article>
+        <div class="bar">
+          <h2>行动清单 <span id="count"></span></h2>
+          <button id="add">＋ 新增</button>
+        </div>
+        <p id="people"></p>
+        <input id="search" type="search" placeholder="⌕ 搜索任务、负责人或备注" aria-label="全文搜索">
+        <details class="filters" open>
+          <summary>筛选与排序</summary>
+          <div>
+            <select id="owner" aria-label="负责人筛选"></select>
+            <input id="due" type="date" aria-label="截止日期筛选">
+            <select id="status" aria-label="状态筛选">
+              <option value="">全部状态</option>
+              <option value="pending">待确认</option>
+              <option value="open">未完成</option>
+              <option value="done">已完成</option>
+            </select>
+            <select id="sort" aria-label="排序">
+              <option value="due">截止日期</option>
+              <option value="created">创建时间</option>
+              <option value="task">任务关键词 A–Z</option>
+            </select>
+            <button id="reset">重置筛选</button>
+          </div>
+        </details>
+        <div id="message" role="status" aria-live="polite"></div>
+        <div id="completion" role="status"></div>
+        <div id="list"></div>
+        <footer>
+          <span>导出当前会议中已采纳的条目</span>
+          <button id="md">↓ Markdown</button>
+          <button id="csv">↓ CSV</button>
+        </footer>
+      </article>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
